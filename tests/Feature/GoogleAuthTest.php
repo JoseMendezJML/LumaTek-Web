@@ -171,7 +171,7 @@ class GoogleAuthTest extends TestCase
 
         $this->assertGuest('web');
 
-        $this->post('/auth/google/complete', ['company_name' => 'Invernaderos Ana'])
+        $this->post('/auth/google/complete', ['company_name' => 'Invernaderos Ana', 'terms_accepted' => '1'])
             ->assertOk()
             ->assertViewHas('redirectTo', '/dashboard');
 
@@ -323,6 +323,7 @@ class GoogleAuthTest extends TestCase
         $this->postJson('/api/auth/google', [
             'id_token' => 'token',
             'company_name' => 'Empresa Móvil',
+            'terms_accepted' => true,
         ])
             ->assertCreated()
             ->assertJsonPath('user.role', 'company_admin')
@@ -331,6 +332,90 @@ class GoogleAuthTest extends TestCase
         $company = User::where('email', 'movil@example.com')->firstOrFail()->company;
 
         $this->assertSame('free', $company->activeSubscription()->first()->plan->slug);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Términos y Condiciones al crear la cuenta con Google
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_web_google_signup_requires_terms(): void
+    {
+        $this->fakeGoogleUser('google-terms', 'terminos-web@example.com');
+        $this->get('/auth/google/callback')->assertRedirect(route('google.complete'));
+
+        $this->from('/auth/google/complete')
+            ->post('/auth/google/complete', ['company_name' => 'Sin términos'])
+            ->assertRedirect('/auth/google/complete')
+            ->assertSessionHasErrors(['terms_accepted' => 'Debes aceptar los Términos y Condiciones.']);
+
+        $this->assertGuest('web');
+        $this->assertDatabaseMissing('users', ['email' => 'terminos-web@example.com']);
+    }
+
+    public function test_web_google_signup_stores_terms(): void
+    {
+        $this->fakeGoogleUser('google-terms', 'terminos-web@example.com');
+        $this->get('/auth/google/callback');
+
+        $this->post('/auth/google/complete', ['company_name' => 'Con términos', 'terms_accepted' => '1'])
+            ->assertOk();
+
+        $user = User::where('email', 'terminos-web@example.com')->firstOrFail();
+        $this->assertSame('2026-11-29', $user->terms_version);
+        $this->assertNotNull($user->terms_accepted_at);
+    }
+
+    public function test_web_google_complete_page_shows_terms_checkbox(): void
+    {
+        $this->fakeGoogleUser('google-terms', 'terminos-web@example.com');
+        $this->get('/auth/google/callback');
+
+        $this->get('/auth/google/complete')
+            ->assertOk()
+            ->assertSee('name="terms_accepted"', false)
+            ->assertSee(route('legal.terms'), false);
+    }
+
+    public function test_mobile_google_signup_requires_terms(): void
+    {
+        $this->fakeTokenInfo('google-terms-mobile', 'terminos-movil@example.com');
+
+        $this->postJson('/api/auth/google', ['id_token' => 'token', 'company_name' => 'Sin términos'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['terms_accepted' => 'Debes aceptar los Términos y Condiciones.']);
+
+        $this->assertDatabaseMissing('users', ['email' => 'terminos-movil@example.com']);
+        $this->assertFalse(Company::where('name', 'Sin términos')->exists());
+    }
+
+    public function test_mobile_google_signup_stores_terms(): void
+    {
+        $this->fakeTokenInfo('google-terms-mobile', 'terminos-movil@example.com');
+
+        $this->postJson('/api/auth/google', [
+            'id_token' => 'token',
+            'company_name' => 'Con términos',
+            'terms_accepted' => true,
+        ])->assertCreated();
+
+        $user = User::where('email', 'terminos-movil@example.com')->firstOrFail();
+        $this->assertSame('2026-11-29', $user->terms_version);
+        $this->assertNotNull($user->terms_accepted_at);
+    }
+
+    public function test_mobile_existing_user_with_company_name_does_not_need_terms(): void
+    {
+        $user = $this->createUser('company_admin', ['google_id' => 'google-existing']);
+        $this->fakeTokenInfo('google-existing', $user->email);
+
+        $this->postJson('/api/auth/google', ['id_token' => 'token', 'company_name' => 'Reinstalada'])
+            ->assertOk()
+            ->assertJsonPath('user.id', $user->id)
+            ->assertJsonStructure(['access_token']);
+
+        $this->assertNull($user->fresh()->terms_version);
     }
 
     public function test_mobile_rejects_suspended_company(): void

@@ -26,6 +26,8 @@ class User extends Authenticatable implements JWTSubject, MustVerifyEmail
         'google_id',
         'password',
         'status',
+        'terms_accepted_at',
+        'terms_version',
     ];
 
     protected $hidden = [
@@ -42,6 +44,19 @@ class User extends Authenticatable implements JWTSubject, MustVerifyEmail
             'password' => 'hashed',
             'is_company_owner' => 'boolean',
             'plan_restricted' => 'boolean',
+            'terms_accepted_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Datos de aceptación de los Términos y Condiciones vigentes,
+     * para mezclarlos al crear la cuenta.
+     */
+    public static function termsAcceptance(): array
+    {
+        return [
+            'terms_accepted_at' => now(),
+            'terms_version' => config('legal.terms_version'),
         ];
     }
 

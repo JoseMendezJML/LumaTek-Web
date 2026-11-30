@@ -2135,6 +2135,10 @@
                     Crear cuenta
                 </a>
 
+                <a href="{{ route('legal.terms') }}">
+                    Términos y Condiciones
+                </a>
+
             </div>
 
         </div>

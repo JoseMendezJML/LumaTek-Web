@@ -143,6 +143,8 @@
 
         </div>
 
+        @include('auth.partials.terms-checkbox')
+
         <button
             type="submit"
             id="register-button"
@@ -329,7 +331,12 @@
                                 password,
 
                             password_confirmation:
-                                passwordConfirmation
+                                passwordConfirmation,
+
+                            terms_accepted:
+                                document.getElementById(
+                                    'terms_accepted'
+                                ).checked
                         })
 
                     });

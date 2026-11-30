@@ -127,6 +127,32 @@ body {
     box-shadow: 0 0 0 3px rgba(47, 125, 73, 0.12);
 }
 
+/* Aceptación de Términos y Condiciones */
+.terms-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: -6px 0 22px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #273a2e;
+    cursor: pointer;
+}
+
+.terms-check input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: #2f7d49;
+    cursor: pointer;
+}
+
+.terms-check a {
+    color: #176b37;
+    font-weight: 700;
+}
+
 /* =========================
    CONTRASEÑA
    ========================= */

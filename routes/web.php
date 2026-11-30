@@ -17,6 +17,10 @@ Route::get('/', LandingController::class)
 Route::get('/app', AppDownloadController::class)
     ->name('app.download');
 
+// Términos y Condiciones: públicos, se aceptan al crear la cuenta.
+Route::view('/terminos', 'legal.terms')
+    ->name('legal.terms');
+
 Route::view('/login', 'auth.login')
     ->name('login');
 

@@ -42,6 +42,10 @@ class RegisterRequest extends FormRequest
                     ->numbers()
                     ->symbols(),
             ],
+
+            'terms_accepted' => [
+                'accepted',
+            ],
         ];
     }
 
@@ -58,6 +62,8 @@ class RegisterRequest extends FormRequest
 
             'password.required' => 'La contraseña es obligatoria.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
+
+            'terms_accepted.accepted' => 'Debes aceptar los Términos y Condiciones.',
         ];
     }
 }

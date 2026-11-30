@@ -57,6 +57,8 @@
             >
         </div>
 
+        @include('auth.partials.terms-checkbox')
+
         <button
             type="submit"
             class="auth-primary-button"
