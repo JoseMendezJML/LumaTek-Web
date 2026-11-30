@@ -48,6 +48,7 @@ class AuthController extends Controller
                 'email' => $request->email,
                 'password' => $request->password,
                 'status' => 'active',
+                ...User::termsAcceptance(),
             ]);
 
             $freePlan = Plan::where(

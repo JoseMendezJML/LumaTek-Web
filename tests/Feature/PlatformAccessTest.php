@@ -154,7 +154,7 @@ class PlatformAccessTest extends TestCase
         Notification::fake();
         $this->postJson('/api/register', [
             'company_name' => 'Registered company', 'name' => 'Customer', 'email' => 'customer@example.test',
-            'password' => 'Customer-Password-123!', 'password_confirmation' => 'Customer-Password-123!',
+            'password' => 'Customer-Password-123!', 'password_confirmation' => 'Customer-Password-123!', 'terms_accepted' => true,
             'role' => 'superadmin', 'role_id' => Role::where('name', 'superadmin')->value('id'),
             'company_id' => null, 'is_company_owner' => false,
         ])->assertCreated();

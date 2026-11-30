@@ -114,6 +114,17 @@ class MobileGoogleAuthController extends Controller
             ], 422);
         }
 
+        $request->validate(
+            [
+                'terms_accepted' => [
+                    'accepted',
+                ],
+            ],
+            [
+                'terms_accepted.accepted' => 'Debes aceptar los Términos y Condiciones.',
+            ]
+        );
+
         $user =
             $this->accounts->registerCompanyOwner(
                 $googleId,
