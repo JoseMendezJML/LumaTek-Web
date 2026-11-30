@@ -42,7 +42,7 @@ class EmailVerificationTest extends TestCase
     private function registration(): array
     {
         return ['company_name' => 'Verification company', 'name' => 'Owner', 'email' => 'owner@example.test',
-            'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD];
+            'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'terms_accepted' => true];
     }
 
     public function test_registration_commits_pending_owner_and_subscription_before_notifying(): void

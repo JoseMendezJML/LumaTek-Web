@@ -152,6 +152,9 @@ class GoogleAccountService
                 'password' => Str::random(40),
 
                 'status' => 'active',
+
+                // Quien llama ya validó la aceptación de los términos.
+                ...User::termsAcceptance(),
             ]);
 
             $user->email_verified_at = now();

@@ -210,9 +210,14 @@ class GoogleAuthController extends Controller
                     'string',
                     'max:150',
                 ],
+
+                'terms_accepted' => [
+                    'accepted',
+                ],
             ],
             [
                 'company_name.required' => 'El nombre de la empresa es obligatorio.',
+                'terms_accepted.accepted' => 'Debes aceptar los Términos y Condiciones.',
             ]
         );
 

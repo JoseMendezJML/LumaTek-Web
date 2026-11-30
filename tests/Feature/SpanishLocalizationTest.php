@@ -104,6 +104,7 @@ class SpanishLocalizationTest extends TestCase
             'google_id' => 'pending', 'name' => 'Ana', 'email' => 'ana@example.com',
         ]])->from('/auth/google/complete')->post('/auth/google/complete', [
             'company_name' => str_repeat('x', 151),
+            'terms_accepted' => '1',
         ])->assertRedirect('/auth/google/complete')
             ->assertSessionHasErrors(['company_name' => 'El campo nombre de la empresa debe tener como máximo 150 caracteres.']);
     }
